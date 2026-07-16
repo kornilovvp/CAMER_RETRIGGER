@@ -168,12 +168,12 @@ void user_proces(void)
 {
 
 
-// SH-7050TA за схемою розведений дзеркально:
-// позиція «1» → PB9 (IN_4), «2» → PB8 (IN_3), «4» → PB7 (IN_2), «8» → PB6 (IN_1)
-uint8_t code = (in_active(IN_4_GPIO_Port, IN_4_Pin) << 0)   // PB9 = «1»
-             | (in_active(IN_3_GPIO_Port, IN_3_Pin) << 1)   // PB8 = «2»
-             | (in_active(IN_2_GPIO_Port, IN_2_Pin) << 2)   // PB7 = «4»
-             | (in_active(IN_1_GPIO_Port, IN_1_Pin) << 3);  // PB6 = «8»
+// SH-7050TA: реальний мапінг знято емпірично через dbg (16.07.2026, повна таблиця 0..15):
+// позиція «1» → PB8 (IN_3), «2» → PB6 (IN_1), «4» → PB9 (IN_4), «8» → PB7 (IN_2)
+uint8_t code = (in_active(IN_3_GPIO_Port, IN_3_Pin) << 0)   // PB8 = «1»
+             | (in_active(IN_1_GPIO_Port, IN_1_Pin) << 1)   // PB6 = «2»
+             | (in_active(IN_4_GPIO_Port, IN_4_Pin) << 2)   // PB9 = «4»
+             | (in_active(IN_2_GPIO_Port, IN_2_Pin) << 3);  // PB7 = «8»
 
 if (code == 0u) {
     // код 0 → «наскрізь»: вихід повторює вхід без ретригера
