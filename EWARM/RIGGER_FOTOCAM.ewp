@@ -349,7 +349,7 @@
         <option>
           <name>CCIncludePath2</name>
           <state>$PROJ_DIR$/../Core/Inc</state>
-          <state>$TOOLKIT_DIR$\..\..\..\..\PROJECT\RIGGER_FOTOCAM\user_libs</state>
+          <state>$PROJ_DIR$/../user_libs</state>
           <state>$PROJ_DIR$/../Drivers/STM32G4xx_HAL_Driver/Inc</state>
           <state>$PROJ_DIR$/../Drivers/STM32G4xx_HAL_Driver/Inc/Legacy</state>
           <state>$PROJ_DIR$/../Drivers/CMSIS/Device/ST/STM32G4xx/Include</state>

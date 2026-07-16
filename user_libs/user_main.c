@@ -12,8 +12,6 @@ volatile uint32_t g_pulse_count     = 0;   // лічильник у поточн
 volatile uint32_t g_pulse_last_sec  = 0;   // скільки імпульсів було за минулу секунду
 volatile uint32_t g_last_pulse_ms   = 0;   // час останнього імпульсу
 uint32_t width_us = 0;
-static uint32_t sel_ms = 0;
-static uint32_t sim_ms = 0;
 
 // --- DEBUG: додати «dbg» у Live Watch (IAR) і розгорнути ---
 typedef struct {
@@ -152,7 +150,6 @@ void user_init()
                                                       // щоб ПЕРШИЙ імпульс вже мав правильну ширину
                                                       // (URS=1 → UG не викликає переривання)
 
-  HAL_NVIC_EnableIRQ(TIM2_IRQn);
   __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);      // ???????? ?????? ?????? ??? ?????????????
   __HAL_TIM_ENABLE_IT(&htim2, TIM_IT_UPDATE);         // ???????? ?????? ??????? ????????
 //HAL_TIM_Base_Start(&htim16);
@@ -191,16 +188,20 @@ if (code == 0u) {
 }
 
     // --- діагностика: стан тригера ---
+    __disable_irq();                        // щоб ISR не «мигнув» між перевіркою і записом
     if (HAL_GetTick() - g_last_pulse_ms > 200u) {
         g_trigger_active = 0;               // 200 мс тиші → тригера нема
     }
+    __enable_irq();
 
     // --- діагностика: імпульсів за секунду, без переповнення ---
     static uint32_t window_start = 0;
     if (HAL_GetTick() - window_start >= 1000u) {
-        window_start   += 1000u;
+        window_start = HAL_GetTick();       // без «догону» після пауз (брейкпоінти тощо)
+        __disable_irq();                    // атомарний знімок, щоб не загубити імпульс
         g_pulse_last_sec = g_pulse_count;   // частота (Гц) за минулу секунду
         g_pulse_count    = 0;               // скид
+        __enable_irq();
     }
 
     // --- DEBUG: актуальний стан для Live Watch ---
@@ -217,15 +218,13 @@ if (code == 0u) {
     // --- IWDG: головний цикл живий → скидаємо собаку (таймаут ~512 мс) ---
     HAL_IWDG_Refresh(&hiwdg);
     
-/*    
+/*
     // --- ІМІТАЦІЯ КАМЕРИ: 1 імпульс/сек ---
-    
+    static uint32_t sim_ms = 0;
     if (HAL_GetTick() - sim_ms >= 1000u) {
         sim_ms = HAL_GetTick();
         user_test_pulse();          // програмний старт таймера = «фронт від камери»
     }
-    
-  //  user_test_pulse();
 */
 }
 
