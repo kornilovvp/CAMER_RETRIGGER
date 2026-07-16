@@ -60,6 +60,68 @@ static inline uint8_t in_active(GPIO_TypeDef *port, uint16_t pin) {
 
 
 
+///------------------------------------------------------------------------------------
+//---------------------------------Bypass (код 0)--------------------------------------
+// код 0 = «наскрізний» режим: PA2 просто повторює PA0, без ретригера
+// (що прийшло — те й пішло; латентність копіювання ~0.3–0.5 мкс через EXTI)
+static uint8_t bypass_mode = 0;
+
+static void bypass_enter(void)
+{
+    GPIO_InitTypeDef gi = {0};
+
+    // PA2 → звичайний вихід, одразу виставляємо поточний рівень входу
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_2, HAL_GPIO_ReadPin(GPIOA, GPIO_PIN_0));
+    gi.Pin   = GPIO_PIN_2;
+    gi.Mode  = GPIO_MODE_OUTPUT_PP;
+    gi.Pull  = GPIO_NOPULL;
+    gi.Speed = GPIO_SPEED_FREQ_HIGH;
+    HAL_GPIO_Init(GPIOA, &gi);
+
+    // PA0 → EXTI по обох фронтах (AF-мультиплексор від'єднує TIM2_CH1 від піна)
+    gi.Pin  = GPIO_PIN_0;
+    gi.Mode = GPIO_MODE_IT_RISING_FALLING;
+    gi.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOA, &gi);
+
+    __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_0);
+    HAL_NVIC_SetPriority(EXTI0_IRQn, 0, 0);
+    HAL_NVIC_EnableIRQ(EXTI0_IRQn);
+}
+
+static void bypass_exit(void)
+{
+    GPIO_InitTypeDef gi = {0};
+
+    HAL_NVIC_DisableIRQ(EXTI0_IRQn);
+    HAL_GPIO_DeInit(GPIOA, GPIO_PIN_0);              // знімає EXTI-конфігурацію
+    __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_0);
+
+    // PA0, PA2 → назад на AF1 (TIM2_CH1 вхід / TIM2_CH3 вихід), як у MSP
+    gi.Pin       = GPIO_PIN_0 | GPIO_PIN_2;
+    gi.Mode      = GPIO_MODE_AF_PP;
+    gi.Pull      = GPIO_NOPULL;
+    gi.Speed     = GPIO_SPEED_FREQ_LOW;
+    gi.Alternate = GPIO_AF1_TIM2;
+    HAL_GPIO_Init(GPIOA, &gi);
+}
+
+// наскрізне копіювання: вхід → вихід (перекриває слабкий обробник зі startup)
+void EXTI0_IRQHandler(void)
+{
+    __HAL_GPIO_EXTI_CLEAR_IT(GPIO_PIN_0);
+    if (GPIOA->IDR & GPIO_PIN_0) {
+        GPIOA->BSRR = GPIO_PIN_2;                    // вхід високий → вихід високий
+    } else {
+        GPIOA->BSRR = (uint32_t)GPIO_PIN_2 << 16u;   // вхід низький → вихід низький
+        g_pulse_count++;                             // діагностика — як у ретригері
+        g_last_pulse_ms  = HAL_GetTick();
+        g_trigger_active = 1;
+    }
+}
+
+
+
 
 ///------------------------------------------------------------------------------------
 //---------------------------------------Init---------------------------------------
@@ -96,8 +158,20 @@ uint8_t code = (in_active(IN_4_GPIO_Port, IN_4_Pin) << 0)   // PB9 = «1»
              | (in_active(IN_2_GPIO_Port, IN_2_Pin) << 2)   // PB7 = «4»
              | (in_active(IN_1_GPIO_Port, IN_1_Pin) << 3);  // PB6 = «8»
 
-width_us = width_table[code];
-__HAL_TIM_SET_AUTORELOAD(&htim2, 2u + width_us * TIM2_TICKS_PER_US);
+if (code == 0u) {
+    // код 0 → «наскрізь»: вихід повторює вхід без ретригера
+    if (!bypass_mode) { bypass_mode = 1; bypass_enter(); }
+} else {
+    uint8_t was_bypass = bypass_mode;
+    if (was_bypass) { bypass_mode = 0; bypass_exit(); }
+
+    width_us = width_table[code];
+    __HAL_TIM_SET_AUTORELOAD(&htim2, 2u + width_us * TIM2_TICKS_PER_US);
+
+    if (was_bypass) {
+        htim2.Instance->EGR = TIM_EGR_UG;   // перший імпульс після bypass одразу з правильним ARR
+    }
+}
 
     // --- діагностика: стан тригера ---
     if (HAL_GetTick() - g_last_pulse_ms > 200u) {
