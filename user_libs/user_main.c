@@ -28,6 +28,7 @@ static const uint8_t width_table[16] = {
 //---------------------------procedurs------------------------------------------
 extern TIM_HandleTypeDef htim2;
 extern TIM_HandleTypeDef htim16;
+extern IWDG_HandleTypeDef hiwdg;
 
 
 
@@ -127,6 +128,8 @@ void EXTI0_IRQHandler(void)
 //---------------------------------------Init---------------------------------------
 void user_init()
 {
+  __HAL_DBGMCU_FREEZE_IWDG();                         // у дебазі (брейкпоінти) собака стоїть,
+                                                      // інакше кожна зупинка = reset
   htim2.Instance->CR1 |= TIM_CR1_OPM | TIM_CR1_URS;   // URS: ??????? ???? ??????? ????????
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
 
@@ -185,6 +188,9 @@ if (code == 0u) {
         g_pulse_last_sec = g_pulse_count;   // частота (Гц) за минулу секунду
         g_pulse_count    = 0;               // скид
     }
+
+    // --- IWDG: головний цикл живий → скидаємо собаку (таймаут ~512 мс) ---
+    HAL_IWDG_Refresh(&hiwdg);
     
 /*    
     // --- ІМІТАЦІЯ КАМЕРИ: 1 імпульс/сек ---
