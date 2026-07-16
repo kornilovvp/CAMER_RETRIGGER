@@ -1,44 +1,36 @@
-# CAMER_RETRIGGER (RIGGER_FOTOCAM)
+# CAMER_RETRIGGER
 
-Формирователь триггер-импульса для фотокамеры на **STM32G431CBT6**.
+Camera trigger pulse re-shaper on **STM32G431CBT6**. An incoming trigger pulse is re-fired
+as an output pulse of selectable width — fully in hardware (TIM2 slave trigger + one-pulse
+mode), no CPU in the pulse path, ~20 ns start latency.
 
-Входной импульс от камеры аппаратно перезапускается в выходной импульс заданной ширины —
-без участия CPU (TIM2: slave trigger + one-pulse mode), задержка запуска ~2 такта (20 нс).
-Ширина выбирается 4-битным DIP-переключателем (SH-7050TA).
+## How it works
 
-## Железо
+- **PA0** — trigger input (TIM2_CH1, falling edge, active-low line)
+- **PA2** — pulse output (TIM2_CH3, PWM mode 2, active-low, idles high)
+- **PB6–PB9** — 4-bit DIP switch (pull-up, closed-to-GND = on):
+  - position **1–15** → output pulse of **N µs** per input edge (width change applies on the fly)
+  - position **0** → **bypass**: output mirrors input 1:1 via EXTI (~0.5 µs latency), no re-trigger
+- Input edges arriving while an output pulse is active are ignored (no re-trigger/stretch)
 
-| Пин | Функция |
-|---|---|
-| PA0 | вход триггера (TIM2_CH1, falling edge, линия с подтяжкой, активный низкий) |
-| PA2 | выход импульса (TIM2_CH3, PWM2, активный низкий, в покое HIGH) |
-| PB6–PB9 | DIP-переключатель ширины, pull-up, замкнуто на GND = вес засчитан |
+Clock: HSI 16 MHz → PLL → 100 MHz (TIM2 = 100 ticks/µs). Pulse timing: delay = CCR = 2 ticks,
+width = ARR − CCR + 1 ticks, ARR is written from the DIP code each main-loop pass (preload).
 
-Тактирование: HSI 16 МГц → PLL → **100 МГц** (TIM2: 100 тиков/мкс).
+## Extras
 
-## Режимы
+- **IWDG** watchdog (~512 ms), refreshed in the main loop, frozen while debugging
+- `dbg` struct (`user_libs/user_main.c`) for IAR Live Watch: raw DIP inputs, decoded code, width, ARR, pulses/sec
+- ⚠️ PB8 doubles as **BOOT0** — program option bytes `nSWBOOT0=0, nBOOT0=1`, otherwise the MCU
+  may boot into the system bootloader depending on the switch position
 
-- **Положение N (1–15)** → выходной импульс **N мкс** на каждый входной фронт.
-  Изменение положения применяется на лету (следующий импульс).
-- **Положение 0** → **сквозной режим (bypass)**: выход повторяет вход без ретриггера
-  (копирование через EXTI, латентность ~0.3–0.5 мкс).
+## Build
 
-Разводка DIP на плате перекрёстная; маппинг бит снят эмпирически и зашит в
-`user_libs/user_main.c` (позиция «1»→PB8, «2»→PB6, «4»→PB9, «8»→PB7).
+- IAR EWARM 9.32+: open `EWARM/Project.eww`, build `RIGGER_FOTOCAM`
+- Peripherals: `RIGGER_FOTOCAM.ioc` (STM32CubeMX); user logic lives in `user_libs/` and
+  `USER CODE` blocks — survives regeneration
+- `TriggerFast/` — early prototype (HSE, 170 MHz), kept for reference
 
-## Диагностика и надёжность
+Note: the DIP switch (SH-7050TA) is cross-wired on this board; the bit mapping in
+`user_main.c` («1»→PB8, «2»→PB6, «4»→PB9, «8»→PB7) was measured empirically — adjust for your wiring.
 
-- `dbg` (Live Watch в IAR): сырые входы, собранный код, ширина, ARR, импульсы/сек.
-- IWDG: таймаут ~512 мс, сброс в главном цикле, в отладке заморожен.
-- Option bytes: **nSWBOOT0=0, nBOOT0=1** (PB8 сидит на BOOT0 — без этого при
-  разомкнутой позиции «1» контроллер может уйти в бутлоадер). Ставится в
-  STM32CubeProgrammer при прошивке нового чипа.
-
-## Сборка
-
-- IAR EWARM 9.32+: открыть `EWARM/Project.eww`, собрать конфигурацию `RIGGER_FOTOCAM`.
-- Конфигурация периферии: `RIGGER_FOTOCAM.ioc` (STM32CubeMX 6.16+), пользовательский код
-  в `user_libs/` и в блоках `USER CODE` — переживает регенерацию.
-- `TriggerFast/` — ранний прототип (170 МГц, HSE), оставлен для истории.
-
-Карта проекта для ИИ-ассистентов: [CLAUDE.md](CLAUDE.md).
+Project map for AI assistants: [CLAUDE.md](CLAUDE.md).
