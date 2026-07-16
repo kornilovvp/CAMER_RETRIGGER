@@ -1,0 +1,40 @@
+# === Build artifacts ===
+*.o
+*.obj
+*.out
+*.bin
+*.elf
+*.map
+*.lst
+*.sim
+
+# === IAR EWARM build output ===
+**/EWARM/*/Obj/
+**/EWARM/*/Exe/
+**/EWARM/*/List/
+**/EWARM/*/BrowseInfo/
+
+# === IAR local settings / debugger state (per-user, not project) ===
+**/EWARM/settings/
+*.dep
+*.wsdt
+*.dbgdt
+*.dnx
+*.crun
+*.reggroups
+*.cspy.bat
+*.cspy.ps1
+
+# === IAR backups ===
+**/Backup of *
+*.bak
+*.ewd.bak
+*.ewp.bak
+
+# === CubeMX backups ===
+*.ioc.bak
+.mxproject.bak
+
+# === Misc ===
+*.tmp
+*.log
