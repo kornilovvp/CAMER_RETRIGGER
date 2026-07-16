@@ -15,6 +15,20 @@ uint32_t width_us = 0;
 static uint32_t sel_ms = 0;
 static uint32_t sim_ms = 0;
 
+// --- DEBUG: додати «dbg» у Live Watch (IAR) і розгорнути ---
+typedef struct {
+    uint8_t  in1;            // PB6: 1 = замкнуто на GND (сирий стан, до перестановки біт)
+    uint8_t  in2;            // PB7
+    uint8_t  in3;            // PB8
+    uint8_t  in4;            // PB9
+    uint8_t  code;           // зібраний 4-бітний код (0..15) після мапінгу
+    uint8_t  bypass;         // 1 = наскрізний режим (код 0)
+    uint32_t width_us;       // обрана ширина, мкс (0 у bypass)
+    uint32_t arr;            // що записано в ARR таймера
+    uint32_t pulses_per_sec; // імпульсів за минулу секунду
+} debug_t;
+volatile debug_t dbg = {0};
+
 
    // Таблиця: [код з ніг] → ширина в µs
 // ЗАПОВНИМО з твоєї таблички!
@@ -188,6 +202,17 @@ if (code == 0u) {
         g_pulse_last_sec = g_pulse_count;   // частота (Гц) за минулу секунду
         g_pulse_count    = 0;               // скид
     }
+
+    // --- DEBUG: актуальний стан для Live Watch ---
+    dbg.in1 = in_active(IN_1_GPIO_Port, IN_1_Pin);   // PB6
+    dbg.in2 = in_active(IN_2_GPIO_Port, IN_2_Pin);   // PB7
+    dbg.in3 = in_active(IN_3_GPIO_Port, IN_3_Pin);   // PB8
+    dbg.in4 = in_active(IN_4_GPIO_Port, IN_4_Pin);   // PB9
+    dbg.code           = code;
+    dbg.bypass         = bypass_mode;
+    dbg.width_us       = bypass_mode ? 0u : width_us;
+    dbg.arr            = htim2.Instance->ARR;
+    dbg.pulses_per_sec = g_pulse_last_sec;
 
     // --- IWDG: головний цикл живий → скидаємо собаку (таймаут ~512 мс) ---
     HAL_IWDG_Refresh(&hiwdg);
