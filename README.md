@@ -6,8 +6,10 @@ mode), no CPU in the pulse path, ~20 ns start latency.
 
 ## How it works
 
-- **PA0** — trigger input (TIM2_CH1, falling edge, active-low line)
-- **PA2** — pulse output (TIM2_CH3, PWM mode 2, active-low, idles high)
+- **PA0** — trigger input (TIM2_CH1, rising edge). Note the board inverts the incoming signal
+  (`SN74LVC1G14` Schmitt inverter), so a rising edge on PA0 is the **falling** edge of the
+  camera's active-low trigger — i.e. the start of the trigger
+- **PA2** — pulse output (TIM2_CH3, PWM mode 2, active-high, idles low = laser off)
 - **PB6–PB9** — 4-bit DIP switch (pull-up, closed-to-GND = on):
   - position **1–15** → output pulse of **N µs** per input edge (width change applies on the fly)
   - position **0** → **bypass**: output mirrors input 1:1 via EXTI (~0.5 µs latency), no re-trigger
@@ -28,7 +30,6 @@ width = ARR − CCR + 1 ticks, ARR is written from the DIP code each main-loop p
 - IAR EWARM 9.32+: open `EWARM/Project.eww`, build `RIGGER_FOTOCAM`
 - Peripherals: `RIGGER_FOTOCAM.ioc` (STM32CubeMX); user logic lives in `user_libs/` and
   `USER CODE` blocks — survives regeneration
-- `TriggerFast/` — early prototype (HSE, 170 MHz), kept for reference
 
 Note: the DIP switch (SH-7050TA) is cross-wired on this board; the bit mapping in
 `user_main.c` («1»→PB8, «2»→PB6, «4»→PB9, «8»→PB7) was measured empirically — adjust for your wiring.
