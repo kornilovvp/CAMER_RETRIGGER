@@ -13,6 +13,11 @@
 **/EWARM/*/Exe/
 **/EWARM/*/List/
 **/EWARM/*/BrowseInfo/
+.ninja_deps
+.ninja_log
+
+# === Claude Code (локальные настройки, персональные) ===
+.claude/settings.local.json
 
 # === IAR local settings / debugger state (per-user, not project) ===
 **/EWARM/settings/
