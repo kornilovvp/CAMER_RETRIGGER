@@ -1,0 +1,119 @@
+PARTS LIST
+
+CL21A106KBYQNNE   C0805pads       C1L
+CC0402BRNPO9BN6R8 C0402           C1M
+CL21A106KBYQNNE   C0805pads       C2L
+CL05B104KO5NNNC   C0402           C2M
+CL21A106KBYQNNE   C0805pads       C3L
+CL05B104KO5NNNC   C0402           C3M
+CL21A106KBYQNNE   C0805pads       C4L
+CL05B104KO5NNNC   C0402           C4M
+CL05B104KO5NNNC   C0402           C5L
+CC0603JRNPO9BN120 C0603pads       C6L
+CC0402BRNPO9BN6R8 C0402           C6M
+CC0603JRNPO9BN120 C0603pads       C7L
+CL05B104KO5NNNC   C0402           C7M
+CL21A106KBYQNNE   C0805pads       C8L
+CL21A106KBYQNNE   C0805pads       C10L
+GRM188R71H104KA93DC0603pads       C11L
+CL31B106KBHNNNE   C1206           C12L
+CL31B106KBHNNNE   C1206           C13L
+CC1206KKX7R0BB105 C1206           C14L
+CC1206KKX7R0BB105 C1206           C15L
+CC1206KKX7R0BB104 C1206_H         C16L
+CC1206KKX7R0BB104 C1206_H         C17L
+CL10B105KA8NNNC   C0603pads       C18L
+CL05B104KO5NNNC   C0402           C19L
+CL05B104KO5NNNC   C0402           C20L
+TPS70933DBVR      SOT-23-5        D1L
+STM32G431CBT6     LQFP-48         D1M
+SN74LVC1G14QDCKRQ1SC70 -5         D2L
+1812L110/33MR     FUSE 1812       FU1L
+KT-0603R          0603_LED_R      HL1L
+iC-HG30           QFN-28 (5x5) v2 IC1L
+RC0603FR-07100RL  R0603_pads      R1L
+RC0603FR-0710KL   R0603_pads      R1M
+RC0603FR-0710KL   R0603_pads      R2L
+RC0603FR-071RL    R0603_pads      R3L
+RC0603FR-0710KL   R0603_pads      R4L
+3314J-1-103E      3314J           R5L
+RC0603FR-072K7L   R0603_pads      R6L
+SH-7050TA         SH-7050TA       S1M
+RC0603FR-070RL    R0603_pads      SB1L
+RC0603FR-070RL    R0603_pads      SB2L
+SolderBridg       SB_1MM          SB3L
+SolderBridg       SB_1MM          SB4L
+TestPoint         PAD_TOP_R2      TP1L
+TestPoint         PAD_TOP_R2      TP2L
+TestPoint         PAD_TOP_R2      TP4L
+TestPoint         PAD_TOP_R2      TP6L
+TestPoint         PAD_TOP_R2      TP7L
+TestPoint         PAD_TOP_R2      TP8L
+MBR0520LT3G       SOD123          VD1L
+AQHV24-01LTG-C    SOD-523         VD2L
+PAD               PAD_TH_1x2      X1L
+0530470410        0530470410      X1M
+PAD               PAD_TH_1x2      X2L
+PAD               PAD_TH_1x2      X3L
+PAD               PAD_TH_1x2      X4L
+PAD               PAD_TH_1x2      X5L
+PAD               PAD_TH_1x2      X6L
+ABM11W-25.0000MHZ-8-D1X-T3ABM11W          ZQ1M
+EOS
+NET LIST
+
+NODENAME TRIGGER_OUT      $
+    D1M       10  IC1L      14  IC1L      15  IC1L      16  IC1L      17  IC1L      20  IC1L      21
+NODENAME TRIGGER_IN       $
+    D1M        8  D2L        4  TP2L       1
+NODENAME SW_DIO           $
+    D1M       37  X1M        1
+NODENAME SW_CLK           $
+    D1M       38  X1M        2
+NODENAME NetR4L-1         $
+    R4L        1  R5L        1
+NODENAME NetHL1L-2        $
+    HL1L       2  R6L        2
+NODENAME NetFU1L-1        $
+    FU1L       1  VD1L       2
+NODENAME NetD2L-2         $
+    D2L        2  R1L        2  TP4L       1
+NODENAME NetD1M-46        $
+    D1M       46  S1M        4
+NODENAME NetD1M-45        $
+    D1M       45  S1M        1
+NODENAME NetD1M-44        $
+    D1M       44  S1M        8
+NODENAME NetD1M-43        $
+    D1M       43  S1M        2
+NODENAME NetC8L-1         $
+    C8L        1  D1L        1  R3L        2
+NODENAME NetC7M-1         $
+    C7M        1  D1M        7  R1M        2
+NODENAME NetC7L-1         $
+    C7L        1  R1L        1  R2L        2  X3L        1
+NODENAME NetC6M-1         $
+    C6M        1  D1M        6  ZQ1M       1
+NODENAME NetC6L-1         $
+    C6L        1  FU1L       2  X1L        1
+NODENAME NetC1M-1         $
+    C1M        1  D1M        5  ZQ1M       3
+NODENAME LPOW             $
+    C1L        1  C2L        1  C3L        1  C4L        1  C12L       1  C13L       1  C14L       1  C15L       1  C16L       1  C17L       1  R3L        1  TP1L       1  VD1L       1  VD2L       1  X5L        1
+NODENAME LED_CH3          $
+    IC1L      23  SB4L       1
+NODENAME LED_CH2          $
+    IC1L      25  SB3L       1
+NODENAME LED_CH1          $
+    IC1L      27  SB3L       2  SB4L       2  VD2L       2  X6L        1
+NODENAME LDERR            $
+    HL1L       1  IC1L      22
+NODENAME ISET_V           $
+    C18L       1  C20L       1  IC1L       1  IC1L       2  IC1L       3  IC1L       5  IC1L       6  IC1L       7  R5L        2  TP8L       1
+NODENAME GNDL             $
+    C12L       2  C13L       2  C14L       2  C15L       2  C16L       2  C17L       2  C18L       2  C20L       2  IC1L       4  IC1L       8  IC1L      10  IC1L      12  IC1L      24  IC1L      26  IC1L      28  IC1L      29  R5L        3  SB1L       2  SB2L       2
+NODENAME GND              $
+    C1L        2  C1M        2  C2L        2  C2M        2  C3L        2  C3M        2  C4L        2  C4M        2  C5L        2  C6L        2  C6M        2  C7L        2  C7M        2  C8L        2  C10L       2  C11L       2  C19L       2  D1L        2  D1M       19  D1M       23  D1M       35  D1M       47  D2L        3  IC1L      19  S1M        C  SB1L       1  SB2L       1  TP7L       1  X1M        3  X2L        1  X4L        1  ZQ1M       2  ZQ1M       4
+NODENAME 3.3V             $
+    C2M        1  C3M        1  C4M        1  C5L        1  C10L       1  C11L       1  C19L       1  D1L        5  D1M        1  D1M       20  D1M       21  D1M       24  D1M       36  D1M       48  D2L        5  IC1L      18  R1M        1  R2L        1  R4L        2  R6L        1  TP6L       1  X1M        4
+EOS

@@ -1436,7 +1436,7 @@
             <group>
                 <name>Core</name>
                 <group>
-                    <name>User_main </name>
+                    <name>User_main</name>
                     <file>
                         <name>$PROJ_DIR$\..\user_libs\user_main.c</name>
                     </file>
@@ -1467,49 +1467,52 @@
         <group>
             <name>STM32G4xx_HAL_Driver</name>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_cortex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_cortex.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_dma.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_dma.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_dma_ex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_dma_ex.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_exti.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_exti.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash_ex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash_ex.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash_ramfunc.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_flash_ramfunc.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_gpio.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_gpio.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_pwr.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_iwdg.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_pwr_ex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_pwr.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_rcc.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_pwr_ex.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_rcc_ex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_rcc.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_tim.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_rcc_ex.c</name>
             </file>
             <file>
-                <name>$PROJ_DIR$\..\..\..\Users\tester1\STM32Cube\Repository\STM32Cube_FW_G4_V1.6.3\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_tim_ex.c</name>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_tim.c</name>
+            </file>
+            <file>
+                <name>$PROJ_DIR$\..\Drivers\STM32G4xx_HAL_Driver\Src\stm32g4xx_hal_tim_ex.c</name>
             </file>
         </group>
     </group>
