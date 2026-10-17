@@ -10,7 +10,8 @@
 
 # === IAR EWARM build output ===
 **/EWARM/*/Obj/
-**/EWARM/*/Exe/
+**/EWARM/*/Exe/*
+!**/EWARM/*/Exe/*.hex
 **/EWARM/*/List/
 **/EWARM/*/BrowseInfo/
 .ninja_deps
