@@ -6,6 +6,20 @@
 ///------------------------------------------------------------------------------------
 //---------------------------parametrs_init-------------------------------------
 #define TIM2_TICKS_PER_US  100u   // TIM2 = 100 МГц (SYSCLK 100 МГц, PSC=0) → 100 тиков на 1 мкс
+#define PULSE_DELAY_TICKS  2u     // CCR3: задержка от старта счётчика до фронта выходного импульса
+#define WIDTH_MAX_US       15u    // наибольшее значение в width_table
+
+// Блокировка повторного запуска (hold-off): после принятого триггера новые фронты на входе
+// игнорируются HOLDOFF_US микросекунд — то есть не больше одного импульса за HOLDOFF_US.
+// Защита от двойного срабатывания на шуме/дребезге линии триггера (запрос заказчика, 02.12.2026).
+// Это период TIM2, поэтому должен быть больше самого длинного импульса.
+// В режиме bypass (код 0) не действует.
+#define HOLDOFF_US         20u
+#define HOLDOFF_TICKS      (HOLDOFF_US * TIM2_TICKS_PER_US)
+
+#if HOLDOFF_TICKS <= (PULSE_DELAY_TICKS + WIDTH_MAX_US * TIM2_TICKS_PER_US)
+#error "HOLDOFF_US должен быть больше самого длинного импульса (WIDTH_MAX_US)"
+#endif
 
 volatile uint8_t  g_trigger_active  = 0;   // 1 = триггер есть (импульсы идут), 0 = тишина
 volatile uint32_t g_pulse_count     = 0;   // счётчик в текущем окне
@@ -22,7 +36,8 @@ typedef struct {
     uint8_t  code;           // собранный 4-битный код (0..15) после маппинга
     uint8_t  bypass;         // 1 = сквозной режим (код 0)
     uint32_t width_us;       // выбранная ширина, мкс (0 в bypass)
-    uint32_t arr;            // что записано в ARR таймера
+    uint32_t ccr4;           // CCR4 таймера: конец импульса, тики (начало = CCR3 = 2)
+    uint32_t arr;            // ARR таймера: период hold-off − 1, тики (константа)
     uint32_t pulses_per_sec; // импульсов за прошлую секунду
 } debug_t;
 volatile debug_t dbg = {0};
@@ -150,14 +165,37 @@ void user_init()
   htim2.Instance->CR1 |= TIM_CR1_OPM | TIM_CR1_URS;   // OPM: один импульс на запуск;
                                                       // URS: прерывание только по переполнению
                                                       // (UG и slave-reset его не вызывают)
+
+  // --- Импульс + блокировка повторного запуска (hold-off), всё аппаратно на TIM2 ---
+  // CH3 (выход PA2): Combined PWM mode 2 → OC3REF = (CNT >= CCR3), на пин идёт OC3REF AND OC4REF
+  // CH4 (без пина):  Combined PWM mode 1 → OC4REF = (CNT <  CCR4)
+  // Итого PA2 = HIGH при CCR3 <= CNT < CCR4 (ширина = CCR4 − CCR3), а счётчик считает дальше до ARR.
+  // Пока он считает (CEN=1), фронты на PA0 игнорируются → период таймера и есть hold-off.
+  // Здесь перекрывается то, что настроил CubeMX в MX_TIM2_Init (PWM2, Period=171).
+  TIM_OC_InitTypeDef oc = {0};
+  oc.OCPolarity = TIM_OCPOLARITY_HIGH;                // PA2 HIGH = лазер включён
+  oc.OCFastMode = TIM_OCFAST_DISABLE;
+
+  oc.OCMode = TIM_OCMODE_COMBINED_PWM2;
+  oc.Pulse  = PULSE_DELAY_TICKS;
+  if (HAL_TIM_PWM_ConfigChannel(&htim2, &oc, TIM_CHANNEL_3) != HAL_OK) { Error_Handler(); }
+
+  oc.OCMode = TIM_OCMODE_COMBINED_PWM1;
+  oc.Pulse  = PULSE_DELAY_TICKS + 1u * TIM2_TICKS_PER_US;   // до чтения DIP — самая короткая ширина
+  if (HAL_TIM_PWM_ConfigChannel(&htim2, &oc, TIM_CHANNEL_4) != HAL_OK) { Error_Handler(); }
+
+  __HAL_TIM_SET_AUTORELOAD(&htim2, HOLDOFF_TICKS - 1u);
+  htim2.Instance->EGR = TIM_EGR_UG;                   // ARR/CCR → в теневые регистры ещё ДО включения
+                                                      // выхода (URS=1 → UG не вызывает прерывания)
+
+  HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_4);           // CH4 на пин не выведен (PA3 не в AF) — включаем
+                                                      // только чтобы OC4REF гарантированно участвовал в AND
   HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_3);
 
-  user_proces();                                      // сразу считать DIP → ARR (preload)
-  htim2.Instance->EGR = TIM_EGR_UG;                   // перенести ARR в теневой регистр,
-                                                      // чтобы ПЕРВЫЙ импульс уже имел правильную ширину
-                                                      // (URS=1 → UG не вызывает прерывания)
+  user_proces();                                      // сразу считать DIP → CCR4, чтобы ПЕРВЫЙ импульс
+                                                      // уже имел правильную ширину (UG делает сама)
 
-  __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);      // сбросить флаг update после UG,
+  __HAL_TIM_CLEAR_FLAG(&htim2, TIM_FLAG_UPDATE);      // сбросить флаг update после инициализации,
   __HAL_TIM_ENABLE_IT(&htim2, TIM_IT_UPDATE);         // иначе первое же прерывание будет ложным
 //HAL_TIM_Base_Start(&htim16);
 }
@@ -187,17 +225,18 @@ if (code == 0u) {
     if (was_bypass) { bypass_mode = 0; bypass_exit(); }
 
     width_us = width_table[code];
-    uint32_t arr_new = 2u + width_us * TIM2_TICKS_PER_US;
+    // Фронт выхода — на CNT = CCR3, спад — на CNT = CCR4 → ширина ровно width_us.
+    uint32_t ccr4_new = PULSE_DELAY_TICKS + width_us * TIM2_TICKS_PER_US;
 
-    // У ARR включён preload (ARPE=1): запись ложится в теневой регистр только по update-событию,
-    // то есть в КОНЦЕ следующего импульса. Из-за этого первый импульс после смены DIP
+    // У CCR4 включён preload (OC4PE=1): запись ложится в теневой регистр только по update-событию,
+    // то есть в КОНЦЕ следующего периода таймера. Из-за этого первый импульс после смены DIP
     // шёл бы ещё старой шириной. При съёмке «один кадр = один импульс» это выглядит
     // как «регулировка не работает»: результат всегда на один кадр позади.
-    // Поэтому если ARR изменился и таймер свободен (CEN=0) — переносим его сразу
-    // через UG (URS=1 → прерывания не будет). Во время импульса UG не трогаем,
-    // иначе он сбросит счётчик и испортит уже идущий импульс.
-    if (was_bypass || htim2.Instance->ARR != arr_new) {
-        __HAL_TIM_SET_AUTORELOAD(&htim2, arr_new);
+    // Поэтому если CCR4 изменился и таймер свободен (CEN=0) — переносим его сразу
+    // через UG (URS=1 → прерывания не будет). Пока таймер считает (импульс или hold-off),
+    // UG не трогаем: он сбросил бы счётчик; новое значение само подхватится в конце периода.
+    if (was_bypass || htim2.Instance->CCR4 != ccr4_new) {
+        htim2.Instance->CCR4 = ccr4_new;
         if (!(htim2.Instance->CR1 & TIM_CR1_CEN)) {
             htim2.Instance->EGR = TIM_EGR_UG;
         }
@@ -229,7 +268,8 @@ if (code == 0u) {
     dbg.code           = code;
     dbg.bypass         = bypass_mode;
     dbg.width_us       = bypass_mode ? 0u : width_us;
-    dbg.arr            = htim2.Instance->ARR;        // preload-регистр (что запрошено)
+    dbg.ccr4           = htim2.Instance->CCR4;       // preload-регистр (что запрошено)
+    dbg.arr            = htim2.Instance->ARR;
     dbg.pulses_per_sec = g_pulse_last_sec;
 
     // --- IWDG: главный цикл жив → сбрасываем собаку (таймаут ~512 мс) ---

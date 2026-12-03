@@ -9,14 +9,18 @@ mode), no CPU in the pulse path, ~20 ns start latency.
 - **PA0** — trigger input (TIM2_CH1, rising edge). Note the board inverts the incoming signal
   (`SN74LVC1G14` Schmitt inverter), so a rising edge on PA0 is the **falling** edge of the
   camera's active-low trigger — i.e. the start of the trigger
-- **PA2** — pulse output (TIM2_CH3, PWM mode 2, active-high, idles low = laser off)
+- **PA2** — pulse output (TIM2_CH3, combined PWM with CH4, active-high, idles low = laser off)
 - **PB6–PB9** — 4-bit DIP switch (pull-up, closed-to-GND = on):
   - position **1–15** → output pulse of **N µs** per input edge (width change applies on the fly)
   - position **0** → **bypass**: output mirrors input 1:1 via EXTI (~0.5 µs latency), no re-trigger
-- Input edges arriving while an output pulse is active are ignored (no re-trigger/stretch)
+- **Hold-off:** after an accepted trigger, further input edges are ignored for **20 µs**
+  (`HOLDOFF_US` in `user_main.c`) — at most one output pulse per 20 µs, so noise or ringing on the
+  trigger line cannot fire the strobe twice within one exposure. Not applied in bypass.
 
-Clock: HSI 16 MHz → PLL → 100 MHz (TIM2 = 100 ticks/µs). Pulse timing: delay = CCR = 2 ticks,
-width = ARR − CCR + 1 ticks, ARR is written from the DIP code each main-loop pass (preload).
+Clock: HSE 25 MHz crystal → PLL → 100 MHz (TIM2 = 100 ticks/µs). Pulse timing: the output is high
+while CCR3 ≤ CNT < CCR4 (CH3 combined PWM mode 2 AND CH4 combined PWM mode 1), so delay = CCR3 =
+2 ticks and width = CCR4 − CCR3; CCR4 is written from the DIP code each main-loop pass (preload).
+The one-pulse timer then keeps counting up to ARR = hold-off period, and only re-arms after that.
 
 ## Extras
 
